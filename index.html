@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Report Generator Dismantle</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#14264a">
+<meta name="claude:search" content="Generator report dismantle HIFI. Tempel data work order, pilih status, lalu buat dan salin teks laporan.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--navy:#14264a;--beige:#f2ebdd;--field:#f6f2e9;--muted:#737a8c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--beige);color:var(--navy);font:600 13px "Plus Jakarta Sans",system-ui,sans-serif}
+header{background:var(--navy);color:#f6efdf;padding:22px 20px 46px;border-radius:0 0 28px 28px;text-align:center}
+h2{margin:0;font-size:20px;font-weight:800}
+header p{margin:4px 0 0;opacity:.7}
+h3{margin:0;font-size:15px;font-weight:800}
+.cols{display:grid;gap:12px;max-width:980px;margin:-28px auto 0;padding:0 12px 24px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:800px){.cols{grid-template-columns:1fr 1fr;align-items:start}}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+section{display:flex;flex-direction:column;gap:12px;padding:16px;background:#fff;border-radius:20px;box-shadow:0 4px 16px #14264a14}
+label{display:block;min-width:0;color:var(--muted)}
+input,select,textarea{width:100%;min-height:48px;margin-top:6px;padding:12px;background:var(--field);color:var(--navy);border:2px solid transparent;border-radius:14px;font:600 16px "Plus Jakarta Sans",system-ui,sans-serif}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--navy);background:#fff}
+textarea{font:400 12px/1.6 ui-monospace,monospace;resize:vertical}
+button{min-height:52px;padding:12px;border:0;border-radius:16px;background:var(--navy);color:#f6efdf;font:800 15px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid #8b9dc3}
+button:active{transform:scale(.98)}
+#gen{box-shadow:0 8px 18px #14264a40}
+#clear{background:#fbeeee;color:#a33a3a}
+.chips{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.chips button{background:var(--field);color:var(--navy);font-size:13px}
+.chips button[aria-pressed=true]{background:var(--navy);color:#f6efdf}
+details{background:var(--field);border-radius:14px;padding:0 12px}
+details[open]{padding-bottom:12px}
+details input,details select{background:#fff;margin-bottom:8px}
+summary{cursor:pointer;padding:14px 0;color:var(--muted)}
+#note{margin-top:8px}
+.hidden{display:none!important}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;width:max-content;max-width:90%}
+#toast:empty{display:none}
+body{padding-bottom:80px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--beige);box-shadow:0 -4px 14px #0002}
+#copy{display:block;width:100%;max-width:956px;margin:auto}
+#toast{bottom:90px}
+@media(prefers-reduced-motion:no-preference){
+body,header,section,input,select,textarea,details{transition:background-color .3s,color .3s,border-color .2s}
+button{transition:background-color .25s,color .25s,transform .15s}
+section,#gen{animation:naik .45s ease-out backwards}
+section:nth-of-type(2){animation-delay:.06s}
+section:nth-of-type(3){animation-delay:.12s}
+section:nth-of-type(4){animation-delay:.18s}
+#reasonBox,#rschBox,#noteBox,details[open]>:not(summary),#toast{animation:muncul .25s ease-out}
+}
+@keyframes naik{from{opacity:0;translate:0 12px}}
+@keyframes muncul{from{opacity:0;translate:0 6px}}
+@media(max-width:600px){
+header{padding:10px 12px 30px;border-radius:0 0 18px 18px}
+h2{font-size:16px}
+header p{display:none}
+#theme{margin-top:4px;min-height:30px}
+.cols{gap:8px;margin-top:-22px;padding:0 8px 16px}
+.col{gap:8px}
+section{gap:8px;padding:10px;border-radius:14px}
+h3{font-size:13px}
+label{font-size:12px}
+input,select,textarea{min-height:40px;margin-top:3px;padding:8px 10px;border-radius:10px}
+button{min-height:40px;padding:8px;border-radius:10px;font-size:13px}
+.chips{flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:3px}
+.chips button{flex:1 1 90px;min-height:40px;font-size:11px}
+.two{gap:8px}
+summary{padding:9px 0}
+#reportOutput{height:220px}
+}
+#theme{margin-top:10px;min-height:36px;padding:6px 14px;font-size:12px;background:#ffffff1f;color:#f6efdf}
+:root[data-theme=dark]{color-scheme:dark;--navy:#ece2ca;--beige:#0b1222;--field:#1f2c4a;--muted:#a3adc4}
+:root[data-theme=dark] header{background:#1b2f5c}
+:root[data-theme=dark] section{background:#141e36;box-shadow:none}
+:root[data-theme=dark] :is(input,select,textarea):focus,:root[data-theme=dark] details :is(input,select){background:#27375c}
+:root[data-theme=dark] :is(#gen,#paste,#copy,#toast,.chips button[aria-pressed=true]){color:#0b1222}
+:root[data-theme=dark] #clear{background:#3a2028;color:#f0a8a8}
+</style>
+</head>
+<body>
+<main>
+<header><h2>⚡ Report Dismantle</h2><p>Generator report HIFI</p><button type="button" id="theme"></button></header>
+<div class="cols">
+<div class="col">
+  <section><h3>Data WO</h3><label>Paste dari Excel<textarea id="rawData" rows="3" placeholder="Paste data excel di sini..."></textarea></label>
+  <div class="two"><button type="button" id="paste">📥 Paste</button>
+  <button type="button" id="clear">🆕 WO Baru</button></div>
+  </section>
+  <section><h3>Status</h3><div><select id="statusSelect" class="hidden"><option value="DONE COLLECT">DONE COLLECT ✅</option><option>DONE NOT COLLECT</option><option>RESCHEDULE</option></select></div>
+  <label id="rschBox" class="hidden">Tanggal Reschedule (RSCH):<input type="date" id="rschDate"></label>
+  </section>
+  <section><h3>Perangkat &amp; waktu</h3><label>SN ONT (Otomatis / Manual):<input id="manualSn" placeholder="ZTEGD9D6AB16"></label>
+  <div class="two">
+    <label>Start Time:<input type="time" id="startTime"></label>
+    <label>Finish Time:<input type="time" id="finishTime"></label>
+  </div>
+  <label>MAC Address:<input id="macAddress" placeholder="F8731A6CAA4C"></label>
+  </section>
+  <section><h3>Alasan</h3><div id="reasonBox"></div>
+  <details>
+    <summary>Detail lainnya (Precon, Material)</summary>
+    <label>Precon di FAT:<select id="preconSelect"><option>DONE</option><option>NOT DONE</option></select></label>
+    <div class="two">
+      <label>Material ONT:<input id="matOnt" value="-"></label>
+      <label>Material Adaptor:<input id="matAdaptor" value="-"></label>
+    </div>
+  </details>
+  <div id="noteBox">Note (Catatan):<select id="noteChoice"><option value="">TANPA NOTE</option><option>CST TIDAK MAU DIAJAK FOTO</option><option value="MANUAL">TULIS MANUAL</option></select><input id="note" aria-label="Note"></div>
+  </section>
+  
+</div>
+<div class="col">
+  <section><h3><label for="reportOutput">Preview report</label></h3>
+  <textarea id="reportOutput" readonly rows="28"></textarea>
+  </section>
+</div>
+</div>
+</main>
+<div id="bar"><button type="button" id="copy">📋 Copy Report</button></div>
+<div id="toast" role="status"></div>
+<script>
+const $ = id => document.getElementById(id);
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $('theme').textContent = t === 'dark' ? '☀️ Mode terang' : '🌙 Mode gelap';
+}
+let saved;
+try { saved = localStorage.getItem('theme'); } catch {}
+setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(t);
+  try { localStorage.setItem('theme', t); } catch {}
+};
+const MONTHS = ["JANUARI","FEBRUARI","MARET","APRIL","MEI","JUNI","JULI","AGUSTUS","SEPTEMBER","OKTOBER","NOVEMBER","DESEMBER"];
+const longDate = d => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+let timer;
+function toast(msg){ $('toast').textContent = msg; clearTimeout(timer); timer = setTimeout(() => $('toast').textContent = '', 2500); }
+
+function parseSmartData(arr){
+  const r = {woIforte:"-",idPelanggan:"",sa:"-",namaPel:"-",snOnt:"-",alamat:"-",area:"KARAWANG",tikor:"-",tanggal:""};
+  let snIndex = -1;
+  arr.forEach((item,i) => {
+    const c = item.replace(/'/g,"").trim(), u = c.toUpperCase();
+    if ((c.includes('/') || c.includes('-')) && !r.tanggal && i === 0) r.tanggal = c;
+    else if (/^\d{7}$/.test(c)) r.woIforte = c;
+    else if (/^\d{8,}$/.test(c)) r.idPelanggan = c;
+    else if (/^SA-\d+$/i.test(c) || (u.startsWith("SA-") && !u.includes("PRIORITAS") && !u.includes("("))) r.sa = c.replace(/SA-/i,"");
+    else if (u.includes("ZTE") || u.includes("HW") || (/^[A-Z0-5]{4}[0-9A-Z]{6,9}$/i.test(c) && c.length >= 10)) { r.snOnt = c; snIndex = i; }
+    else if (/-?\d+\.\d+,\s*\d+\.\d+/.test(c)) r.tikor = c;
+  });
+  if (snIndex !== -1) {
+    const next = arr.slice(snIndex+1).map(v => v.trim()).find(v => v && !/INTERNET ONLY|DUAL PLAY|TRIPLE PLAY/i.test(v));
+    if (next) r.alamat = next;
+  }
+  arr.forEach((item,i) => {
+    const c = item.trim(), u = c.toUpperCase();
+    if (snIndex !== -1 && (i === snIndex-1 || i === snIndex-2) && isNaN(c) && !u.includes("ONLY") && !u.includes("PLAY") && !u.startsWith("SA-")) r.namaPel = c;
+  });
+  return r;
+}
+
+const rows = () => $('rawData').value.trim().split('\t');
+
+function autoFill(){
+  const status = $('statusSelect').value, data = rows();
+  if (data.length > 3 && status === "DONE COLLECT") {
+    const s = parseSmartData(data);
+    if (s.snOnt !== "-") $('manualSn').value = s.snOnt;
+  } else if (status === "DONE NOT COLLECT") $('manualSn').value = "-";
+}
+
+const select = (id, opts) => `<select id="${id}">${opts.map(([v,t]) => `<option value="${v}">${t||v}</option>`).join('')}</select>`;
+
+function chips(sel){
+  const box = document.createElement('div');
+  box.className = 'chips';
+  const mark = () => [...box.children].forEach((b,i) => b.setAttribute('aria-pressed', i === sel.selectedIndex));
+  for (const o of sel.options) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = o.text;
+    b.onclick = () => { sel.value = o.value; sel.dispatchEvent(new Event('change')); mark(); };
+    box.append(b);
+  }
+  sel.classList.add('hidden');
+  sel.after(box);
+  mark();
+}
+
+function setReasons(opts){
+  $('reasonBox').innerHTML = '<div>Reason (Alasan):' + select('reason', [...opts, ["MANUAL","TULIS MANUAL"]]) + '</div><input id="reasonManual" class="hidden" aria-label="Alasan manual" placeholder="Ketik alasan manual di sini...">';
+  $('reason').onchange = e => $('reasonManual').classList.toggle('hidden', e.target.value !== "MANUAL");
+  chips($('reason'));
+}
+
+function switchStatus(){
+  const status = $('statusSelect').value, rsch = status === "RESCHEDULE", not = status === "DONE NOT COLLECT";
+  $('rschBox').classList.toggle('hidden', !rsch);
+  $('noteBox').classList.toggle('hidden', rsch);
+  $('matOnt').value = rsch ? "(NOT COLLECT)" : "-";
+  $('matAdaptor').value = "-";
+  $('macAddress').value = rsch || not ? "-" : "";
+  if (rsch || not) $('manualSn').value = "-";
+  const collect = !rsch && !not;
+  $('noteChoice').nextElementSibling.classList.toggle('hidden', !collect);
+  $('note').classList.toggle('hidden', collect);
+  if (rsch) {
+    const d = new Date(); d.setDate(d.getDate()+1);
+    $('rschDate').value = d.toLocaleDateString('en-CA');
+    setReasons([
+      ["RUMAH SEPI, SUDAH DIKETOK BEBERAPA KALI NO RESPON, NOMOR CST SUDAH DICHAT DAN TELP NO RESPON, SEKITAR SEPI","RUMAH SEPI / NO RESPON (TEKS PANJANG)"],
+      ["RUMAH SEPI, SUDAH DIKETOK BEBERAPA KALI NO RESPON, NOMOR CST TIDAK TERDAFTAR DI WA, SEKITAR SEPI","RUMAH SEPI / NOMOR TIDAK TERDAFTAR DI WA"]]);
+  } else if (not) {
+    $('note').value = "KONFIRMASI KORLAP";
+    setReasons([["PERANGKAT DIAMBIL OTK"],["PELANGGAN SUDAH PINDAH RUMAH"],["3x VISIT PELANGGAN TIDAK ADA DIRUMAH"]]);
+  } else {
+    $('noteChoice').nextElementSibling.children[1].click();
+    setReasons([["CST BERHENTI BERLANGGANAN KARENA JARANG DIGUNAKAN","BERHENTI LANGGANAN / JARANG DIGUNAKAN"]]);
+    autoFill();
+  }
+}
+
+function generateReport(){
+  if (!$('rawData').value.trim()) { $('reportOutput').value = ''; return; }
+  const s = parseSmartData(rows()), status = $('statusSelect').value, v = id => $(id).value;
+  const sn = status === "DONE NOT COLLECT" ? "-" : v('manualSn') || s.snOnt;
+  const reason = (v('reason') === "MANUAL" ? v('reasonManual') || (status === "RESCHEDULE" ? "RUMAH SEPI" : "-") : v('reason')).toUpperCase();
+  const head = `*REPORT DISMANTLE HIFI CAB ${s.area}*`;
+  const pelanggan = `WO IFORTE : ${s.woIforte}
+SA : ${s.sa}
+ID PELANGGAN : ${s.idPelanggan}
+NAMA PELANGGAN : ${s.namaPel.toUpperCase()}
+ALAMAT PELANGGAN : ${s.alamat.toUpperCase()}
+TIKOR WO : ${s.tikor}
+JENIS LAYANAN : DISMANTLE
+SLOT TIME : ANYTIME
+START TIME : ${v('startTime') || "-"}
+FINISH TIME : ${v('finishTime') || "-"}`;
+  let out;
+  if (status === "RESCHEDULE") {
+    const d = v('rschDate') ? new Date(v('rschDate') + 'T00:00') : new Date();
+    out = `${head}
+-------------------------------
+Call Sign:- 
+
+TANGGAL : ${longDate(new Date())}
+
+DATA PELANGGAN 
+
+${pelanggan}
+
+STATUS WO: *RSCH ${longDate(d)}*
+-------------------------------
+CABUT PRECON DI PORT 
+ FAT 
+-------------------------------
+INFORMASI PENARIKAN MATERIAL 
+
+ONT : ${v('matOnt')}
+SN ONT : ${sn}
+MAC : ${v('macAddress')}
+
+REASON : ${reason}
+-------------------------------
+TEKNISI : DANU
+-------------------------------`;
+  } else {
+    out = `${head}
+----------------------------------------
+Call Sign :-
+TANGGAL : ${longDate(new Date())}
+${status === "DONE NOT COLLECT" ? "DATA PELANGGAN \n" : ""}${pelanggan}
+STATUS WO : DONE
+----------------------------------------
+STATUS : ${status === "DONE COLLECT" ? "DONE COLLECT ✅" : "DONE NOT COLLECT "}
+----------------------------------------
+ CABUT PRECON DI FAT : ${v('preconSelect')}
+
+INFORMASI PENARIKAN MATERIAL 
+ONT : ${v('matOnt')}
+SN : ${sn}
+MAC : ${v('macAddress') || "-"}
+ADAPTOR : ${v('matAdaptor')}
+
+REASON : ${reason}
+
+NOTE : ${v('note').toUpperCase()}
+--------------------------------------------------
+TEKNISI :
+1. DANU
+------------------------------------------`;
+  }
+  $('reportOutput').value = out;
+}
+
+$('rawData').oninput = autoFill;
+let armed;
+function resetClear(){ clearTimeout(armed); armed = 0; $('clear').textContent = '🆕 WO Baru'; }
+$('clear').onclick = () => {
+  if (!armed) {
+    $('clear').textContent = 'Ketuk lagi untuk kosongkan';
+    armed = setTimeout(resetClear, 3000);
+    return;
+  }
+  resetClear();
+  ['rawData','manualSn','startTime','finishTime','rschDate'].forEach(id => $(id).value = '');
+  $('preconSelect').selectedIndex = 0;
+  $('statusSelect').nextElementSibling.children[0].click();
+  scrollTo({top:0, behavior:'smooth'});
+};
+$('paste').onclick = async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!text.trim()) return toast("Clipboard kosong, copy data WO dulu.");
+    $('rawData').value = text;
+    autoFill();
+    generateReport();
+  } catch {
+    $('rawData').focus();
+    toast("Tidak bisa paste otomatis. Tekan-tahan kotak, lalu pilih Paste.");
+  }
+};
+$('statusSelect').onchange = switchStatus;
+chips($('statusSelect'));
+$('noteChoice').onchange = e => {
+  const manual = e.target.value === "MANUAL";
+  $('note').value = manual ? "" : e.target.value;
+  $('note').placeholder = "Ketik note di sini...";
+  $('note').classList.toggle('hidden', !manual);
+  if (manual) $('note').focus();
+};
+chips($('noteChoice'));
+['input','change','click'].forEach(type => document.addEventListener(type, generateReport));
+$('copy').onclick = async () => {
+  generateReport();
+  const o = $('reportOutput');
+  if (!o.value) return toast("Paste data WO dulu!");
+  try { await navigator.clipboard.writeText(o.value); }
+  catch { o.select(); if (!document.execCommand("copy")) return toast("Gagal copy, salin manual dari kotak preview."); }
+  toast("Report berhasil di-copy!");
+};
+switchStatus();
+</script>
+</body>
+</html>
